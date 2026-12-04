@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina — Transform Your Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf6f1;
+    --beige: #e8ddd0;
+    --sand: #d4c4b0;
+    --brown: #8b6f5e;
+    --dark-brown: #3d2b1f;
+    --gold: #c9a96e;
+    --gold-light: #e8d5b0;
+    --white: #ffffff;
+    --text-dark: #2c1f14;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: multiply;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transition: transform 0.35s ease, width 0.3s, height 0.3s;
+  }
+  body:hover .cursor { transform: translate(-50%, -50%); }
+  body:hover .cursor-ring { transform: translate(-50%, -50%); }
+
+  /* Floating Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 24px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.4s ease;
+  }
+  nav.scrolled {
+    background: rgba(250,246,241,0.92);
+    backdrop-filter: blur(12px);
+    padding: 16px 60px;
+    box-shadow: 0 1px 30px rgba(61,43,31,0.08);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 300; letter-spacing: 4px;
+    color: var(--white); text-decoration: none;
+    transition: color 0.4s;
+  }
+  nav.scrolled .nav-logo { color: var(--dark-brown); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-size: 12px; font-weight: 300; letter-spacing: 2.5px;
+    text-transform: uppercase; color: rgba(255,255,255,0.85);
+    text-decoration: none; transition: color 0.3s;
+  }
+  nav.scrolled .nav-links a { color: var(--brown); }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    padding: 10px 24px;
+    border: 1px solid rgba(255,255,255,0.5);
+    color: white; font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; text-decoration: none;
+    transition: all 0.3s;
+  }
+  nav.scrolled .nav-cta { border-color: var(--gold); color: var(--gold); }
+  .nav-cta:hover { background: var(--gold); color: white; border-color: var(--gold); }
+
+  /* =========== HERO =========== */
+  .hero {
+    height: 100vh; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1800&q=80') center/cover no-repeat;
+    transform: scale(1.12);
+    animation: heroZoom 8s ease-out forwards;
+    will-change: transform;
+  }
+  @keyframes heroZoom {
+    from { transform: scale(1.18); }
+    to { transform: scale(1.05); }
+  }
+  .hero-overlay {
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(135deg, rgba(61,43,31,0.55) 0%, rgba(20,12,8,0.3) 60%, rgba(61,43,31,0.2) 100%);
+  }
+  .hero-content {
+    position: relative; z-index: 2; text-align: center;
+    color: white; padding: 0 20px;
+  }
+  .hero-label {
+    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--gold-light); margin-bottom: 20px;
+    opacity: 0; animation: fadeUp 1s 0.5s forwards;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 7vw, 96px); font-weight: 300;
+    line-height: 1.1; margin-bottom: 20px;
+    opacity: 0; animation: fadeUp 1s 0.8s forwards;
+  }
+  .hero-title em { font-style: italic; color: var(--gold-light); }
+  .hero-sub {
+    font-size: 14px; font-weight: 200; letter-spacing: 2px;
+    opacity: 0.85; margin-bottom: 48px;
+    opacity: 0; animation: fadeUp 1s 1.1s forwards;
+  }
+  .hero-btns {
+    display: flex; gap: 20px; justify-content: center;
+    opacity: 0; animation: fadeUp 1s 1.4s forwards;
+  }
+  .btn-primary {
+    padding: 16px 40px; background: var(--gold);
+    color: white; border: none; font-size: 11px;
+    letter-spacing: 3px; text-transform: uppercase;
+    text-decoration: none; cursor: pointer;
+    transition: all 0.3s; font-family: 'Jost', sans-serif;
+  }
+  .btn-primary:hover { background: var(--brown); transform: translateY(-2px); }
+  .btn-outline {
+    padding: 16px 40px; background: transparent;
+    color: white; border: 1px solid rgba(255,255,255,0.6);
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    text-decoration: none; cursor: pointer;
+    transition: all 0.3s; font-family: 'Jost', sans-serif;
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+
+  /* Floating icons in hero */
+  .float-icon {
+    position: absolute; z-index: 2; opacity: 0.25;
+    animation: floatAnim 6s ease-in-out infinite;
+    font-size: 28px;
+  }
+  .fi-1 { top: 20%; left: 8%; animation-delay: 0s; }
+  .fi-2 { top: 65%; left: 5%; animation-delay: 1.5s; font-size: 20px; }
+  .fi-3 { top: 30%; right: 7%; animation-delay: 0.8s; }
+  .fi-4 { top: 72%; right: 9%; animation-delay: 2.2s; font-size: 22px; }
+  .fi-5 { top: 12%; right: 20%; animation-delay: 1s; font-size: 18px; }
+  @keyframes floatAnim {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-18px) rotate(5deg); }
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: rgba(255,255,255,0.6); font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    animation: fadeUp 1s 2s forwards; opacity: 0;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.6), transparent);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    0% { height: 0; opacity: 1; }
+    100% { height: 50px; opacity: 0; }
+  }
+
+  /* =========== GENERAL =========== */
+  section { position: relative; overflow: hidden; }
+  .section-label {
+    font-size: 10px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 64px); font-weight: 300;
+    line-height: 1.15;
+  }
+  .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-left { opacity: 0; transform: translateX(-50px); transition: all 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right { opacity: 0; transform: translateX(50px); transition: all 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  /* =========== CATEGORIES =========== */
+  .categories {
+    padding: 100px 60px;
+    background: var(--cream);
+  }
+  .categories-header { text-align: center; margin-bottom: 64px; }
+  .categories-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px;
+    max-width: 1400px; margin: 0 auto;
+  }
+  .cat-card {
+    position: relative; overflow: hidden;
+    aspect-ratio: 3/4; cursor: pointer;
+    transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .cat-card:nth-child(even) { margin-top: 40px; }
+  .cat-card img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);
+  }
+  .cat-card:hover img { transform: scale(1.08); }
+  .cat-card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(61,43,31,0.7) 0%, transparent 60%);
+    transition: background 0.4s;
+  }
+  .cat-card:hover .cat-card-overlay {
+    background: linear-gradient(to top, rgba(61,43,31,0.85) 0%, rgba(201,169,110,0.1) 100%);
+  }
+  .cat-card-info {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 24px 20px; color: white;
+  }
+  .cat-card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 300; display: block;
+    margin-bottom: 4px;
+  }
+  .cat-card-count {
+    font-size: 10px; letter-spacing: 2px; color: var(--gold-light);
+    text-transform: uppercase;
+  }
+  .cat-card-arrow {
+    position: absolute; top: 20px; right: 20px;
+    width: 36px; height: 36px; background: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 18px;
+    transform: translateY(-10px); opacity: 0;
+    transition: all 0.4s;
+  }
+  .cat-card:hover .cat-card-arrow { transform: translateY(0); opacity: 1; }
+
+  /* =========== FEATURED / PINTEREST =========== */
+  .featured {
+    padding: 100px 60px;
+    background: #f5ede3;
+  }
+  .featured-header { text-align: center; margin-bottom: 64px; }
+  .pinterest-grid {
+    columns: 4; column-gap: 16px;
+    max-width: 1400px; margin: 0 auto;
+  }
+  .pin-item {
+    break-inside: avoid; margin-bottom: 16px;
+    position: relative; overflow: hidden; cursor: pointer;
+    transition: transform 0.4s ease;
+  }
+  .pin-item:hover { transform: translateY(-6px); }
+  .pin-item img {
+    width: 100%; display: block;
+    transition: transform 0.6s ease;
+  }
+  .pin-item:hover img { transform: scale(1.05); }
+  .pin-overlay {
+    position: absolute; inset: 0;
+    background: rgba(61,43,31,0); display: flex;
+    align-items: center; justify-content: center;
+    transition: background 0.4s;
+  }
+  .pin-item:hover .pin-overlay { background: rgba(61,43,31,0.4); }
+  .pin-label {
+    color: white; font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; font-weight: 300;
+    opacity: 0; transform: translateY(10px);
+    transition: all 0.4s; text-align: center; padding: 16px;
+  }
+  .pin-item:hover .pin-label { opacity: 1; transform: translateY(0); }
+
+  /* =========== BEFORE AFTER =========== */
+  .transformation {
+    padding: 100px 60px;
+    background: var(--dark-brown);
+  }
+  .transformation-header { text-align: center; margin-bottom: 64px; color: white; }
+  .transformation-header .section-label { color: var(--gold); }
+  .transformation-header .section-title { color: var(--cream); }
+  .ba-container {
+    max-width: 900px; margin: 0 auto;
+    position: relative;
+  }
+  .ba-slider-wrap {
+    position: relative; overflow: hidden;
+    aspect-ratio: 16/9;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+  .ba-before, .ba-after {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+  }
+  .ba-before { background-image: url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=80'); }
+  .ba-after {
+    background-image: url('https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=900&q=80');
+    clip-path: inset(0 50% 0 0);
+    transition: clip-path 0.05s;
+  }
+  .ba-divider {
+    position: absolute; top: 0; bottom: 0;
+    width: 2px; background: white;
+    left: 50%; transform: translateX(-50%);
+    cursor: ew-resize; z-index: 10;
+    transition: left 0.05s;
+  }
+  .ba-handle {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 48px; height: 48px; background: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    font-size: 18px; color: var(--dark-brown); cursor: ew-resize;
+    user-select: none;
+  }
+  .ba-labels {
+    display: flex; justify-content: space-between;
+    margin-top: 20px; color: var(--gold-light);
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  }
+  .ba-float {
+    animation: floatAnim 5s ease-in-out infinite;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+
+  /* =========== TIPS =========== */
+  .tips {
+    padding: 100px 60px;
+    background: var(--white);
+  }
+  .tips-header { text-align: center; margin-bottom: 64px; }
+  .tips-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px;
+    max-width: 1400px; margin: 0 auto;
+  }
+  .tip-card {
+    background: var(--cream); overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+    cursor: pointer;
+  }
+  .tip-card:hover { transform: translateY(-8px) rotate(-0.5deg); box-shadow: 0 20px 60px rgba(61,43,31,0.12); }
+  .tip-img { width: 100%; aspect-ratio: 4/3; overflow: hidden; }
+  .tip-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+  .tip-card:hover .tip-img img { transform: scale(1.06); }
+  .tip-body { padding: 24px; }
+  .tip-tag {
+    font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 8px; display: block;
+  }
+  .tip-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 400; line-height: 1.3;
+    margin-bottom: 12px; color: var(--dark-brown);
+  }
+  .tip-meta { font-size: 11px; color: var(--sand); letter-spacing: 1px; }
+  .tip-arrow {
+    display: inline-block; margin-top: 16px;
+    font-size: 20px; color: var(--gold);
+    transform: translateX(0); transition: transform 0.3s;
+  }
+  .tip-card:hover .tip-arrow { transform: translateX(6px); }
+
+  /* =========== PRODUCTS =========== */
+  .products {
+    padding: 100px 60px;
+    background: #fdf8f2;
+  }
+  .products-header { text-align: center; margin-bottom: 64px; }
+  .products-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px;
+    max-width: 1400px; margin: 0 auto;
+  }
+  .prod-card {
+    text-align: center; cursor: pointer;
+    animation: productFloat 4s ease-in-out infinite;
+  }
+  .prod-card:nth-child(2) { animation-delay: 0.6s; }
+  .prod-card:nth-child(3) { animation-delay: 1.2s; }
+  .prod-card:nth-child(4) { animation-delay: 1.8s; }
+  .prod-card:nth-child(5) { animation-delay: 2.4s; }
+  @keyframes productFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .prod-img-wrap {
+    width: 100%; aspect-ratio: 1;
+    background: var(--beige);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative; margin-bottom: 16px;
+    transition: all 0.5s;
+  }
+  .prod-card:hover .prod-img-wrap {
+    background: var(--sand);
+    box-shadow: 0 20px 50px rgba(61,43,31,0.15);
+  }
+  .prod-img-wrap img {
+    width: 75%; height: 75%; object-fit: contain;
+    transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .prod-card:hover .prod-img-wrap img { transform: rotate(5deg) scale(1.1); }
+  .prod-quick {
+    position: absolute; bottom: -48px; left: 0; right: 0;
+    background: var(--dark-brown); color: white;
+    padding: 12px; font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; transition: bottom 0.3s;
+  }
+  .prod-card:hover .prod-quick { bottom: 0; }
+  .prod-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; font-weight: 400; color: var(--dark-brown);
+    margin-bottom: 6px;
+  }
+  .prod-price { font-size: 13px; color: var(--gold); letter-spacing: 1px; }
+
+  /* =========== GALLERY =========== */
+  .gallery {
+    padding: 100px 60px;
+    background: var(--cream);
+  }
+  .gallery-header { text-align: center; margin-bottom: 64px; }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: auto;
+    gap: 12px;
+    max-width: 1400px; margin: 0 auto 48px;
+  }
+  .gal-item {
+    overflow: hidden; cursor: pointer; position: relative;
+    aspect-ratio: 1;
+  }
+  .gal-item.wide { grid-column: span 2; aspect-ratio: 2/1; }
+  .gal-item.tall { grid-row: span 2; aspect-ratio: 1/2; }
+  .gal-item img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);
+  }
+  .gal-item:hover img { transform: scale(1.08); }
+  .gal-overlay {
+    position: absolute; inset: 0;
+    background: rgba(61,43,31,0); display: flex;
+    align-items: flex-end; padding: 20px;
+    transition: background 0.4s;
+  }
+  .gal-item:hover .gal-overlay { background: rgba(61,43,31,0.35); }
+  .gal-user {
+    color: white; font-size: 12px; letter-spacing: 1px;
+    transform: translateY(10px); opacity: 0; transition: all 0.4s;
+  }
+  .gal-item:hover .gal-user { opacity: 1; transform: translateY(0); }
+  .gallery-submit {
+    text-align: center;
+  }
+  .btn-secondary {
+    display: inline-block; padding: 16px 48px;
+    border: 1px solid var(--brown); color: var(--brown);
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    text-decoration: none; font-family: 'Jost', sans-serif;
+    transition: all 0.3s; cursor: pointer; background: transparent;
+  }
+  .btn-secondary:hover { background: var(--brown); color: white; }
+
+  /* =========== CTA =========== */
+  .cta-section {
+    padding: 140px 60px;
+    background: linear-gradient(135deg, #f0e6d8 0%, #e8d5b5 40%, #d4c4a0 100%);
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .cta-deco {
+    position: absolute; font-size: 280px; opacity: 0.05;
+    font-family: 'Cormorant Garamond', serif; font-weight: 300;
+    color: var(--dark-brown); user-select: none;
+  }
+  .cta-deco.left { left: -60px; top: 50%; transform: translateY(-50%); }
+  .cta-deco.right { right: -60px; top: 50%; transform: translateY(-50%); }
+  .cta-label { font-size: 10px; letter-spacing: 5px; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 5vw, 72px); font-weight: 300;
+    color: var(--dark-brown); margin-bottom: 16px; line-height: 1.1;
+  }
+  .cta-sub { font-size: 15px; font-weight: 200; color: var(--brown); margin-bottom: 48px; }
+  .cta-btns { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+  .newsletter-form {
+    display: flex; gap: 0; max-width: 440px; margin: 0 auto; margin-top: 40px;
+  }
+  .newsletter-form input {
+    flex: 1; padding: 16px 24px; border: 1px solid var(--sand);
+    background: rgba(255,255,255,0.7); font-size: 12px; letter-spacing: 1px;
+    font-family: 'Jost', sans-serif; outline: none; color: var(--dark-brown);
+    border-right: none;
+  }
+  .newsletter-form input::placeholder { color: var(--sand); }
+  .newsletter-form button {
+    padding: 16px 28px; background: var(--gold); border: 1px solid var(--gold);
+    color: white; font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; font-family: 'Jost', sans-serif; transition: all 0.3s;
+  }
+  .newsletter-form button:hover { background: var(--brown); border-color: var(--brown); }
+
+  /* =========== FOOTER =========== */
+  footer {
+    background: var(--dark-brown); color: var(--beige);
+    padding: 80px 60px 40px;
+    transform: translateY(30px); opacity: 0;
+    transition: all 0.8s;
+  }
+  footer.visible { transform: translateY(0); opacity: 1; }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px;
+    border-bottom: 1px solid rgba(232,221,208,0.1); padding-bottom: 60px; margin-bottom: 40px;
+  }
+  .footer-brand { }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px; font-weight: 300; letter-spacing: 4px;
+    color: var(--gold); display: block; margin-bottom: 16px;
+  }
+  .footer-tagline { font-size: 13px; font-weight: 200; color: rgba(232,221,208,0.6); line-height: 1.6; margin-bottom: 28px; }
+  .social-links { display: flex; gap: 16px; }
+  .social-link {
+    width: 38px; height: 38px; border: 1px solid rgba(232,221,208,0.2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--beige); text-decoration: none; font-size: 15px;
+    transition: all 0.3s;
+  }
+  .social-link:hover { background: var(--gold); border-color: var(--gold); transform: translateY(-3px); }
+  .footer-col-title {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 24px;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-links a {
+    color: rgba(232,221,208,0.6); text-decoration: none; font-size: 13px;
+    font-weight: 200; transition: color 0.3s; letter-spacing: 0.5px;
+  }
+  .footer-links a:hover { color: var(--gold); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    color: rgba(232,221,208,0.3); font-size: 11px; letter-spacing: 1px;
+  }
+
+  /* =========== AMBIENT FLOATING PARTICLES =========== */
+  .ambient-particles { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+  .particle {
+    position: absolute; width: 4px; height: 4px;
+    background: var(--gold); border-radius: 50%; opacity: 0;
+    animation: particleFloat 12s ease-in-out infinite;
+  }
+  @keyframes particleFloat {
+    0% { opacity: 0; transform: translateY(100vh) scale(0); }
+    10% { opacity: 0.3; }
+    90% { opacity: 0.1; }
+    100% { opacity: 0; transform: translateY(-10vh) scale(0.5); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--cream); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .categories-grid { grid-template-columns: repeat(3, 1fr); }
+    .products-grid { grid-template-columns: repeat(3, 1fr); }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    nav.scrolled { padding: 14px 24px; }
+    .nav-links { display: none; }
+    .categories { padding: 60px 24px; }
+    .categories-grid { grid-template-columns: repeat(2, 1fr); }
+    .cat-card:nth-child(even) { margin-top: 0; }
+    .featured { padding: 60px 24px; }
+    .pinterest-grid { columns: 2; }
+    .transformation { padding: 60px 24px; }
+    .tips { padding: 60px 24px; }
+    .tips-grid { grid-template-columns: repeat(2, 1fr); }
+    .products { padding: 60px 24px; }
+    .products-grid { grid-template-columns: repeat(2, 1fr); }
+    .gallery { padding: 60px 24px; }
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    .cta-section { padding: 80px 24px; }
+    footer { padding: 60px 24px 30px; }
+    .footer-top { grid-template-columns: 1fr; gap: 32px; }
+    .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Ambient Particles -->
+<div class="ambient-particles" id="particles"></div>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">LUMINA</a>
+  <ul class="nav-links">
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#featured">Inspiration</a></li>
+    <li><a href="#products">Shop</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#tips">Blog</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Get Inspired</a>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <span class="float-icon fi-1">🌿</span>
+  <span class="float-icon fi-2">✦</span>
+  <span class="float-icon fi-3">🪴</span>
+  <span class="float-icon fi-4">◇</span>
+  <span class="float-icon fi-5">✦</span>
+  <div class="hero-content">
+    <p class="hero-label">Luxury Home Decor</p>
+    <h1 class="hero-title">Transform Your Home Into<br><em>Something Beautiful</em></h1>
+    <p class="hero-sub">Modern Decor Ideas For Every Space</p>
+    <div class="hero-btns">
+      <a href="#featured" class="btn-primary">Explore Ideas</a>
+      <a href="#products" class="btn-outline">Shop Decor</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ===== CATEGORIES ===== -->
+<section class="categories" id="categories">
+  <div class="categories-header reveal">
+    <p class="section-label">Discover</p>
+    <h2 class="section-title">Find Your Style</h2>
+  </div>
+  <div class="categories-grid">
+    <div class="cat-card reveal" style="transition-delay:0s">
+      <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=80" alt="Living Room">
+      <div class="cat-card-overlay"></div>
+      <div class="cat-card-info">
+        <span class="cat-card-name">Living Room</span>
+        <span class="cat-card-count">142 Ideas</span>
+      </div>
+      <div class="cat-card-arrow">→</div>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:0.1s">
+      <img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=600&q=80" alt="Bedroom">
+      <div class="cat-card-overlay"></div>
+      <div class="cat-card-info">
+        <span class="cat-card-name">Bedroom</span>
+        <span class="cat-card-count">98 Ideas</span>
+      </div>
+      <div class="cat-card-arrow">→</div>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:0.2s">
+      <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80" alt="Kitchen">
+      <div class="cat-card-overlay"></div>
+      <div class="cat-card-info">
+        <span class="cat-card-name">Kitchen</span>
+        <span class="cat-card-count">76 Ideas</span>
+      </div>
+      <div class="cat-card-arrow">→</div>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:0.3s">
+      <img src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=600&q=80" alt="Wall Decor">
+      <div class="cat-card-overlay"></div>
+      <div class="cat-card-info">
+        <span class="cat-card-name">Wall Decor</span>
+        <span class="cat-card-count">204 Ideas</span>
+      </div>
+      <div class="cat-card-arrow">→</div>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:0.4s">
+      <img src="https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?w=600&q=80" alt="Lighting">
+      <div class="cat-card-overlay"></div>
+      <div class="cat-card-info">
+        <span class="cat-card-name">Lighting</span>
+        <span class="cat-card-count">87 Ideas</span>
+      </div>
+      <div class="cat-card-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURED ===== -->
+<section class="featured" id="featured">
+  <div class="featured-header reveal">
+    <p class="section-label">Trending Now</p>
+    <h2 class="section-title">Inspiring Decor Ideas</h2>
+  </div>
+  <div class="pinterest-grid">
+    <div class="pin-item reveal-left" style="transition-delay:0s">
+      <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&q=80" alt="">
+      <div class="pin-overlay"><span class="pin-label">Japandi Living</span></div>
+    </div>
+    <div class="pin-item reveal" style="transition-delay:0.05s">
+      <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=500&q=80" alt="">
+      <div class="pin-overlay"><span class="pin-label">Cozy Bedroom</span></div>
+    </div>
+    <div class="pin-item reveal-right" style="transition-delay:0.1s">
+      <img src="https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=500&q=80" alt="">
+      <div class="pin-overlay"><span class="pin-label">Golden Light</span></div>
+    </div>
+    <div class="pin-item reveal" style="transition-delay:0.15s">
+      <img src="https://images.unsplash.com/photo-1600121848594-d8644e57abab?w=500&q=80" alt="">
+      <div class="pin-overlay"><span class="pin-label">Modern Minimal</span></div>
+    </div>
+    <div class="pin-item reveal-left" style="transition-delay:0.1s">
+      <img src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=500&q=80" alt="">
+      <div class="pin-overlay"><span class="pin-label">Earth Tones</span></div>
+    </div>
+    <div class="pin-item reveal" style="transition-delay:0.15s">
+      <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=500&q=80" alt="">
+      <div class="pin-overlay"><span class="pin-label">Soft Textures</span></div>
+    </div>
+    <div class="pin-item reveal-right" style="transition-delay:0.2s">
+      <img src="https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=500&q=80" alt="">
+      <div class="pin-overlay"><span class="pin-label">Warm Accents</span></div>
+    </div>
+    <div class="pin-item reveal" style="transition-delay:0.25s">
+      <img src="https://images.unsplash.com/photo-1567225557594-88d73e55f2cb?w=500&q=80" alt="">
+      <div class="pin-overlay"><span class="pin-label">Botanical</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BEFORE/AFTER ===== -->
+<section class="transformation" id="transformation">
+  <div class="transformation-header reveal">
+    <p class="section-label">Real Results</p>
+    <h2 class="section-title">Amazing Room<br>Transformations</h2>
+  </div>
+  <div class="ba-container reveal">
+    <div class="ba-slider-wrap ba-float" id="baWrap">
+      <div class="ba-before"></div>
+      <div class="ba-after" id="baAfter"></div>
+      <div class="ba-divider" id="baDivider">
+        <div class="ba-handle">⟺</div>
+      </div>
+    </div>
+    <div class="ba-labels">
+      <span>◀ Before</span>
+      <span>After ▶</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TIPS ===== -->
+<section class="tips" id="tips">
+  <div class="tips-header reveal">
+    <p class="section-label">Decor Knowledge</p>
+    <h2 class="section-title">Expert Decor Tips</h2>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card reveal" style="transition-delay:0s">
+      <div class="tip-img"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80" alt=""></div>
+      <div class="tip-body">
+        <span class="tip-tag">Minimalism</span>
+        <h3 class="tip-title">10 Minimalist Living Room Ideas</h3>
+        <span class="tip-meta">5 min read • March 2026</span>
+        <div class="tip-arrow">→</div>
+      </div>
+    </div>
+    <div class="tip-card reveal" style="transition-delay:0.1s">
+      <div class="tip-img"><img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400&q=80" alt=""></div>
+      <div class="tip-body">
+        <span class="tip-tag">Small Spaces</span>
+        <h3 class="tip-title">How To Decorate Small Apartments</h3>
+        <span class="tip-meta">7 min read • March 2026</span>
+        <div class="tip-arrow">→</div>
+      </div>
+    </div>
+    <div class="tip-card reveal" style="transition-delay:0.2s">
+      <div class="tip-img"><img src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=400&q=80" alt=""></div>
+      <div class="tip-body">
+        <span class="tip-tag">Color Trends</span>
+        <h3 class="tip-title">Best Wall Colors For 2026</h3>
+        <span class="tip-meta">4 min read • Feb 2026</span>
+        <div class="tip-arrow">→</div>
+      </div>
+    </div>
+    <div class="tip-card reveal" style="transition-delay:0.3s">
+      <div class="tip-img"><img src="https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?w=400&q=80" alt=""></div>
+      <div class="tip-body">
+        <span class="tip-tag">Budget</span>
+        <h3 class="tip-title">Budget Friendly Decor Ideas</h3>
+        <span class="tip-meta">6 min read • Feb 2026</span>
+        <div class="tip-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PRODUCTS ===== -->
+<section class="products" id="products">
+  <div class="products-header reveal">
+    <p class="section-label">Shop</p>
+    <h2 class="section-title">Curated Decor Pieces</h2>
+  </div>
+  <div class="products-grid">
+    <div class="prod-card reveal" style="transition-delay:0s">
+      <div class="prod-img-wrap">
+        <img src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400&q=80" alt="Lamp">
+        <div class="prod-quick">View Product</div>
+      </div>
+      <p class="prod-name">Arch Floor Lamp</p>
+      <p class="prod-price">$189</p>
+    </div>
+    <div class="prod-card reveal" style="transition-delay:0.1s">
+      <div class="prod-img-wrap">
+        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&q=80" alt="Vase">
+        <div class="prod-quick">View Product</div>
+      </div>
+      <p class="prod-name">Ceramic Vase Set</p>
+      <p class="prod-price">$64</p>
+    </div>
+    <div class="prod-card reveal" style="transition-delay:0.2s">
+      <div class="prod-img-wrap">
+        <img src="https://images.unsplash.com/photo-1561214115-f2f134cc4912?w=400&q=80" alt="Plant">
+        <div class="prod-quick">View Product</div>
+      </div>
+      <p class="prod-name">Indoor Plant Trio</p>
+      <p class="prod-price">$45</p>
+    </div>
+    <div class="prod-card reveal" style="transition-delay:0.3s">
+      <div class="prod-img-wrap">
+        <img src="https://images.unsplash.com/photo-1558171813-82e2e92fb33b?w=400&q=80" alt="Wall Art">
+        <div class="prod-quick">View Product</div>
+      </div>
+      <p class="prod-name">Abstract Wall Art</p>
+      <p class="prod-price">$220</p>
+    </div>
+    <div class="prod-card reveal" style="transition-delay:0.4s">
+      <div class="prod-img-wrap">
+        <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&q=80" alt="Rug">
+        <div class="prod-quick">View Product</div>
+      </div>
+      <p class="prod-name">Woven Area Rug</p>
+      <p class="prod-price">$340</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GALLERY ===== -->
+<section class="gallery" id="gallery">
+  <div class="gallery-header reveal">
+    <p class="section-label">Community</p>
+    <h2 class="section-title">Real Homes,<br><em style="font-style:italic">Real Inspiration</em></h2>
+  </div>
+  <div class="gallery-grid">
+    <div class="gal-item wide reveal-left">
+      <img src="https://images.unsplash.com/photo-1560185007-cde436f6a4d0?w=900&q=80" alt="">
+      <div class="gal-overlay"><span class="gal-user">@amara.home</span></div>
+    </div>
+    <div class="gal-item reveal" style="transition-delay:0.1s">
+      <img src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=500&q=80" alt="">
+      <div class="gal-overlay"><span class="gal-user">@nordic.nest</span></div>
+    </div>
+    <div class="gal-item reveal" style="transition-delay:0.2s">
+      <img src="https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=500&q=80" alt="">
+      <div class="gal-overlay"><span class="gal-user">@home.by.mila</span></div>
+    </div>
+    <div class="gal-item reveal-left" style="transition-delay:0.1s">
+      <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=500&q=80" alt="">
+      <div class="gal-overlay"><span class="gal-user">@golden.spaces</span></div>
+    </div>
+    <div class="gal-item reveal" style="transition-delay:0.2s">
+      <img src="https://images.unsplash.com/photo-1567225557594-88d73e55f2cb?w=500&q=80" alt="">
+      <div class="gal-overlay"><span class="gal-user">@botanica.home</span></div>
+    </div>
+    <div class="gal-item wide reveal-right" style="transition-delay:0.2s">
+      <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=900&q=80" alt="">
+      <div class="gal-overlay"><span class="gal-user">@warmth.interiors</span></div>
+    </div>
+  </div>
+  <div class="gallery-submit reveal">
+    <button class="btn-secondary">Share Your Home → Submit Photo</button>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta-section" id="cta">
+  <div class="cta-deco left">L</div>
+  <div class="cta-deco right">L</div>
+  <div style="position:relative;z-index:1">
+    <p class="cta-label reveal">Start Your Journey</p>
+    <h2 class="cta-title reveal">Ready To Transform<br>Your Home?</h2>
+    <p class="cta-sub reveal">Get Inspired With Hundreds Of Decor Ideas</p>
+    <div class="cta-btns reveal">
+      <a href="#featured" class="btn-primary">Explore Ideas</a>
+      <a href="#categories" class="btn-secondary">Browse Categories</a>
+    </div>
+    <div class="newsletter-form reveal">
+      <input type="email" placeholder="Enter your email address">
+      <button>Subscribe</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer id="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="footer-logo">LUMINA</span>
+      <p class="footer-tagline">Transforming spaces with thoughtfully curated home decor. Every room tells a story — let us help you tell yours.</p>
+      <div class="social-links">
+        <a href="#" class="social-link">✦</a>
+        <a href="#" class="social-link">◈</a>
+        <a href="#" class="social-link">❋</a>
+        <a href="#" class="social-link">◇</a>
+      </div>
+    </div>
+    <div>
+      <p class="footer-col-title">Explore</p>
+      <ul class="footer-links">
+        <li><a href="#">Living Room</a></li>
+        <li><a href="#">Bedroom</a></li>
+        <li><a href="#">Kitchen</a></li>
+        <li><a href="#">Wall Decor</a></li>
+        <li><a href="#">Lighting</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Lumina</p>
+      <ul class="footer-links">
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Decor Blog</a></li>
+        <li><a href="#">Our Designers</a></li>
+        <li><a href="#">Partnerships</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Help</p>
+      <ul class="footer-links">
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Shipping</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Lumina. All rights reserved.</span>
+    <span>Crafted with ✦ for beautiful homes</span>
+  </div>
+</footer>
+
+<script>
+  // ===== CUSTOM CURSOR =====
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    cursor.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+  document.querySelectorAll('a, button, .cat-card, .pin-item, .tip-card, .prod-card, .gal-item').forEach(el => {
+    el.addEventListener('mouseenter', () => { ring.style.width='60px'; ring.style.height='60px'; cursor.style.transform += ' scale(1.5)'; });
+    el.addEventListener('mouseleave', () => { ring.style.width='36px'; ring.style.height='36px'; });
+  });
+
+  // ===== NAV SCROLL =====
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // ===== PARALLAX HERO =====
+  const heroBg = document.getElementById('heroBg');
+  window.addEventListener('scroll', () => {
+    const s = window.scrollY;
+    heroBg.style.transform = `scale(1.05) translateY(${s * 0.4}px)`;
+  });
+
+  // ===== SCROLL REVEAL =====
+  const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Footer observer
+  const footer = document.getElementById('footer');
+  const footerObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) footer.classList.add('visible'); });
+  }, { threshold: 0.05 });
+  footerObs.observe(footer);
+
+  // ===== BEFORE/AFTER SLIDER =====
+  const baWrap = document.getElementById('baWrap');
+  const baAfter = document.getElementById('baAfter');
+  const baDivider = document.getElementById('baDivider');
+  let isDragging = false;
+  function setSlider(x) {
+    const rect = baWrap.getBoundingClientRect();
+    let pct = ((x - rect.left) / rect.width) * 100;
+    pct = Math.min(Math.max(pct, 2), 98);
+    baDivider.style.left = pct + '%';
+    baAfter.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+  }
+  baDivider.addEventListener('mousedown', () => isDragging = true);
+  document.addEventListener('mouseup', () => isDragging = false);
+  document.addEventListener('mousemove', e => { if (isDragging) setSlider(e.clientX); });
+  baDivider.addEventListener('touchstart', e => { isDragging = true; });
+  document.addEventListener('touchend', () => isDragging = false);
+  document.addEventListener('touchmove', e => { if (isDragging) setSlider(e.touches[0].clientX); });
+
+  // ===== AMBIENT PARTICLES =====
+  const particleContainer = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDelay = Math.random() * 12 + 's';
+    p.style.animationDuration = (10 + Math.random() * 8) + 's';
+    p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+    particleContainer.appendChild(p);
+  }
+
+  // ===== SMOOTH STAGGER for cat cards =====
+  document.querySelectorAll('.cat-card').forEach((card, i) => {
+    card.style.transitionDelay = (i * 0.08) + 's';
+  });
+
+  // ===== NEWSLETTER =====
+  document.querySelector('.newsletter-form button').addEventListener('click', () => {
+    const input = document.querySelector('.newsletter-form input');
+    if (input.value) {
+      input.value = '✦ Thank you for subscribing!';
+      input.style.color = 'var(--gold)';
+    }
+  });
+</script>
+</body>
+</html>
